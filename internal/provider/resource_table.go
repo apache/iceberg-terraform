@@ -374,7 +374,12 @@ func (r *icebergTableResource) Update(ctx context.Context, req resource.UpdateRe
 	}
 
 	if len(updates) > 0 {
-		requirements := commitRequirements(tbl.Metadata(), updates)
+		requirements, err := table.RequirementsForUpdateTable(tbl.Metadata(), updates)
+		if err != nil {
+			resp.Diagnostics.AddError("failed to build commit requirements", err.Error())
+
+			return
+		}
 		_, _, err = r.catalog.CommitTable(ctx, tableIdent, requirements, updates)
 		if err != nil {
 			resp.Diagnostics.AddError("failed to commit table updates", err.Error())

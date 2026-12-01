@@ -159,7 +159,7 @@ func sortTableIdentifiers(identifiers []table.Identifier) {
 func tableNamesFromIdentifiers(identifiers []table.Identifier) []string {
 	names := make([]string, 0, len(identifiers))
 	for _, ident := range identifiers {
-		names = append(names, catalog.TableNameFromIdent(ident))
+		names = append(names, catalog.ObjectNameFromIdent(ident))
 	}
 
 	return names

@@ -17,6 +17,7 @@ package provider
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -299,25 +300,15 @@ func claimFieldID(seen map[int64]string, id types.Int64, name string) error {
 	return nil
 }
 
-// validateSchemaEvolution returns an error if a field present in both schemas
-// changes in a way Iceberg disallows. Fields are matched by ID, so additions
-// and deletions are always permitted.
+// validateSchemaEvolution returns an error unless planned can read data written
+// with current. Fields are matched by ID.
 func validateSchemaEvolution(current, planned *iceberg.Schema) error {
-	currentByID, err := iceberg.IndexByID(current)
+	errs, err := iceberg.ReadCompatibilityErrors(planned, current)
 	if err != nil {
 		return err
 	}
-	plannedByID, err := iceberg.IndexByID(planned)
-	if err != nil {
-		return err
-	}
-
-	for id, cur := range currentByID {
-		if plan, ok := plannedByID[id]; ok {
-			if err := validateFieldEvolution(cur, plan); err != nil {
-				return err
-			}
-		}
+	if len(errs) > 0 {
+		return errors.New(strings.Join(errs, "; "))
 	}
 
 	return nil
@@ -355,35 +346,6 @@ func validateNewFieldIDs(metadata table.Metadata, planned *iceberg.Schema) error
 		}
 		if id <= lastColumnID {
 			return fmt.Errorf("field %q has id %d, which the table has already assigned; new fields need ids above the last-column-id %d", name, id, lastColumnID)
-		}
-	}
-
-	return nil
-}
-
-func validateFieldEvolution(cur, plan iceberg.NestedField) error {
-	if !cur.Required && plan.Required {
-		return fmt.Errorf("field %q (id %d): changing a field from optional to required is not an allowed schema evolution", cur.Name, cur.ID)
-	}
-
-	curPrim, curIsPrim := cur.Type.(iceberg.PrimitiveType)
-	planPrim, planIsPrim := plan.Type.(iceberg.PrimitiveType)
-
-	if !curIsPrim || !planIsPrim {
-		// Nested fields carry their own IDs and are checked separately, so only
-		// the container kind matters here.
-		if cur.Type.Type() != plan.Type.Type() {
-			return fmt.Errorf("field %q (id %d): cannot change field type from %s to %s", cur.Name, cur.ID, cur.Type, plan.Type)
-		}
-
-		return nil
-	}
-
-	// PromoteType rejects a type as a promotion of itself, so only call it when
-	// the type actually changed.
-	if !planPrim.Equals(curPrim) {
-		if _, err := iceberg.PromoteType(curPrim, planPrim); err != nil {
-			return fmt.Errorf("field %q (id %d): %s is not a valid type promotion from %s: %w", cur.Name, cur.ID, plan.Type, cur.Type, err)
 		}
 	}
 

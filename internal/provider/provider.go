@@ -24,6 +24,7 @@ import (
 
 	"github.com/apache/iceberg-go/catalog"
 	"github.com/apache/iceberg-go/catalog/rest"
+	"github.com/apache/iceberg-go/catalog/rest/sigv4"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
@@ -479,7 +480,7 @@ func (s *sigv4Config) options(ctx context.Context, token string, headers map[str
 
 	return []rest.Option{
 		rest.WithHeaders(signed),
-		rest.WithAwsConfig(cfg),
+		sigv4.WithAWSConfig(cfg),
 		rest.WithSigV4RegionSvc(cfg.Region, s.signingName),
 		// Without a transport, iceberg-go builds one per catalog and never
 		// closes its idle connections.
