@@ -264,10 +264,7 @@ github.com/klauspost/cpuid/v2
 github.com/mattn/go-colorable
 github.com/mattn/go-isatty
 github.com/mitchellh/go-testing-interface
-github.com/stretchr/objx
-github.com/stretchr/testify
 github.com/twmb/avro
-go.yaml.in/yaml/v3
 gopkg.in/yaml.v3
 
 Mozilla Public License 2.0

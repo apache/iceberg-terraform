@@ -591,12 +591,12 @@ func TestAccIcebergTableInvalidEvolution(t *testing.T) {
 			{
 				// long -> string is not a valid Iceberg type promotion.
 				Config:      testAccIcebergTableEvolutionConfig(providerCfg, tableName, "string", false),
-				ExpectError: regexp.MustCompile(`(?s)invalid schema evolution.*not a valid type promotion`),
+				ExpectError: regexp.MustCompile(`(?s)invalid schema evolution.*cannot be promoted to`),
 			},
 			{
 				// optional -> required is not an allowed schema evolution.
 				Config:      testAccIcebergTableEvolutionConfig(providerCfg, tableName, "long", true),
-				ExpectError: regexp.MustCompile(`(?s)invalid schema evolution.*optional to required`),
+				ExpectError: regexp.MustCompile(`(?s)invalid schema evolution.*should be required, but is optional`),
 			},
 			{
 				// Neither rejected change reached the catalog, so the table is

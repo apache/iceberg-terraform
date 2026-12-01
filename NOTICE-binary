@@ -13,6 +13,12 @@ This product bundles Apache Arrow Go with the following in its NOTICE file:
 
 --------------------------------------------------------------------------------
 
+This product bundles Apache DataSketches Go with the following in its NOTICE file:
+| Apache DataSketches Go
+| Copyright 2023-2026 The Apache Software Foundation
+
+--------------------------------------------------------------------------------
+
 This product bundles Apache Thrift with the following in its NOTICE file:
 | Apache Thrift
 | Copyright (C) 2006 - 2019, The Apache Software Foundation
